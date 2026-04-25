@@ -1,0 +1,38 @@
+services:
+  marzban:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - marzban_data:/var/lib/marzban
+    networks:
+      - marzban_net
+
+  haproxy:
+    build:
+      context: ./docker/haproxy
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - marzban
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MARZBAN_HOST: marzban
+    ports:
+      - "${HAPROXY_PUBLISHED_PORT:-80}:80"
+    networks:
+      - marzban_net
+
+volumes:
+  marzban_data:
+
+networks:
+  marzban_net:
+    driver: bridge
