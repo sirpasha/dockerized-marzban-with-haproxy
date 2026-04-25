@@ -29,8 +29,9 @@ COPY --from=build /usr/local/share/xray /usr/local/share/xray
 COPY . /code
 
 RUN ln -s /code/marzban-cli.py /usr/bin/marzban-cli \
-    && chmod +x /usr/bin/marzban-cli \
-    && marzban-cli completion install --shell bash
+    && chmod +x /usr/bin/marzban-cli
+# Skip `marzban-cli completion install` in the image: Typer writes to shell config
+# paths that are missing or read-only during `docker build`, which breaks CI.
 
 # Single image: HAProxy :80 + Marzban (for one-container hosts, e.g. Arvan)
 FROM runtime AS all-in-one
